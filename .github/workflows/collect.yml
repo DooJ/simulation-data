@@ -1,0 +1,102 @@
+name: Collect simulation data
+run-name: ${{ inputs.mode || 'collect' }} · ${{ inputs.dataset || github.event.schedule }}
+on:
+  schedule:
+    # UTC. Asia/Seoul 10:00 daily, 17:00 daily, 10:30 Monday.
+    - cron: '0 1 * * *'
+    - cron: '0 8 * * *'
+    - cron: '30 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Data source
+        type: choice
+        options: [all, weather, fish, earthquake]
+        default: all
+        required: true
+      mode:
+        description: Validate committed files or collect and publish
+        type: choice
+        options: [check, collect]
+        default: check
+        required: true
+
+permissions: {}
+concurrency:
+  group: publish-public-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'DooJ/simulation-data' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Select sources
+        id: select
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          DATASET: ${{ inputs.dataset }}
+        run: |
+          case "$SCHEDULE" in
+            '0 1 * * *') sources=weather ;;
+            '0 8 * * *') sources=fish ;;
+            '30 1 * * 1') sources=earthquake ;;
+            '') case "$DATASET" in
+                  all) sources='weather fish earthquake' ;;
+                  weather|fish|earthquake) sources="$DATASET" ;;
+                  *) exit 2 ;;
+                esac ;;
+            *) exit 2 ;;
+          esac
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+      - name: Validate and refresh
+        env:
+          SOURCES: ${{ steps.select.outputs.sources }}
+          MODE: ${{ inputs.mode || 'collect' }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          for source in $SOURCES; do
+            req="collectors/$source/requirements.txt"
+            if test -f "$req"; then
+              python -m pip install --disable-pip-version-check --only-binary=:all: -r "$req"
+            fi
+            python -m unittest discover -s tests -p "$source*.py"
+            if test "$MODE" = collect; then
+              python "collectors/$source/collect.py"
+            fi
+            python "collectors/$source/collect.py" --check
+          done
+      - name: Publish only validated JSON on main
+        if: github.event_name == 'schedule' || inputs.mode == 'collect'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCES: ${{ steps.select.outputs.sources }}
+        run: |
+          set -euo pipefail
+          for source in $SOURCES; do
+            git add -- "public/$source/latest.json"
+            if test "$source" = weather; then
+              git add -- public/weather/history/????-??.json
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo 'No new issue.'
+            exit 0
+          fi
+          git diff --cached --name-only | python scripts/check_paths.py
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh $SOURCES data ($(TZ=Asia/Seoul date +%F))"
+          gh auth setup-git
+          git push origin HEAD:main

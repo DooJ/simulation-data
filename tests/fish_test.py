@@ -1,0 +1,51 @@
+import json
+import unittest
+from collectors.fish import collect as feed
+
+
+class PublicFish(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads(feed.OUT.read_bytes())
+
+    def test_archive(self):
+        self.assertEqual(json.loads(feed.validate(self.data)), self.data)
+
+    def test_no_raw_reports(self):
+        private = 'private-record-123'
+        row = dict(id=private, place=private, url=private, fish='yellowtail', site='kr-east',
+                   unit='individual', targeted=True, start=None, end=None, time=None, depthM=None)
+        batch = dict(rows=[dict(row, caught=x) for x in (True, False, None)] +
+                          [dict(row, unit='party', caught=True)],
+                     sources={'kr':dict(accepted=4, scanned=4, errors=[private])}, day=self.data['day'])
+        result = feed.aggregate(batch)
+        self.assertNotIn(private, json.dumps(result))
+        self.assertTrue(result['partial'])
+        self.assertEqual([result['targets'][x] for x in ('yes','no','unknown')], [1,1,1])
+        self.assertEqual(result['areas']['kr-east/yellowtail']['party']['yes'], 1)
+
+    def test_reject_unexpected_payload(self):
+        for key in ('forecasts','active','rows','author'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                feed.validate(dict(self.data, **{key: []}))
+        self.data['trip']['logs']['targets']['url']='source'
+        with self.assertRaises(ValueError):
+            feed.validate(self.data)
+
+    def test_annual_not_downgraded(self):
+        def sample(q,kg):
+            return dict(unit='kg',sites={'fukui':{'2025-11':kg}},quality={'fukui':{'2025-11':q}})
+        out = feed.monthly(sample('annual', 1),sample('provisional', 0),'2026-01-01')
+        self.assertEqual(out['sites']['fukui']['2025-11'], 1)
+        with self.assertRaises(ValueError):
+            feed.monthly({'sites':{}},sample('annual', 1),'2025-11-10')
+
+    def test_bad_marine(self):
+        site = self.data['trip']['sites']['osaka']
+        site['marine']={self.data['day']:{'temp':[55]*25}}
+        with self.assertRaises(ValueError):
+            feed.validate(self.data)
+
+    def test_total_failure_keeps_old(self):
+        with self.assertRaisesRegex(ValueError, 'no new'):
+            feed.build(self.data, {}, {}, {}, dict(day=self.data['day'], receivedAt=self.data['issuedAt']),
+                       feed.local(self.data['issuedAt']))

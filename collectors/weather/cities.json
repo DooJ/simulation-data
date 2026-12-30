@@ -1,0 +1,128 @@
+[
+  {
+    "id": "seoul",
+    "name": "서울",
+    "country": "kr",
+    "lat": 37.57,
+    "lon": 126.98
+  },
+  {
+    "id": "tokyo",
+    "name": "도쿄",
+    "country": "jp",
+    "lat": 35.68,
+    "lon": 139.69
+  },
+  {
+    "id": "busan",
+    "name": "부산",
+    "country": "kr",
+    "lat": 35.18,
+    "lon": 129.08
+  },
+  {
+    "id": "sapporo",
+    "name": "삿포로",
+    "country": "jp",
+    "lat": 43.06,
+    "lon": 141.35
+  },
+  {
+    "id": "jeju",
+    "name": "제주",
+    "country": "kr",
+    "lat": 33.5,
+    "lon": 126.53
+  },
+  {
+    "id": "fukuoka",
+    "name": "후쿠오카",
+    "country": "jp",
+    "lat": 33.59,
+    "lon": 130.4
+  },
+  {
+    "id": "gangneung",
+    "name": "강릉",
+    "country": "kr",
+    "lat": 37.75,
+    "lon": 128.88
+  },
+  {
+    "id": "osaka",
+    "name": "오사카",
+    "country": "jp",
+    "lat": 34.69,
+    "lon": 135.5
+  },
+  {
+    "id": "gwangju",
+    "name": "광주",
+    "country": "kr",
+    "lat": 35.16,
+    "lon": 126.85
+  },
+  {
+    "id": "sendai",
+    "name": "센다이",
+    "country": "jp",
+    "lat": 38.27,
+    "lon": 140.87
+  },
+  {
+    "id": "daejeon",
+    "name": "대전",
+    "country": "kr",
+    "lat": 36.35,
+    "lon": 127.38
+  },
+  {
+    "id": "naha",
+    "name": "나하",
+    "country": "jp",
+    "lat": 26.21,
+    "lon": 127.68
+  },
+  {
+    "id": "daegu",
+    "name": "대구",
+    "country": "kr",
+    "lat": 35.87,
+    "lon": 128.6
+  },
+  {
+    "id": "niigata",
+    "name": "니가타",
+    "country": "jp",
+    "lat": 37.92,
+    "lon": 139.04
+  },
+  {
+    "id": "chuncheon",
+    "name": "춘천",
+    "country": "kr",
+    "lat": 37.88,
+    "lon": 127.73
+  },
+  {
+    "id": "kagoshima",
+    "name": "가고시마",
+    "country": "jp",
+    "lat": 31.6,
+    "lon": 130.56
+  },
+  {
+    "id": "nagoya",
+    "name": "나고야",
+    "country": "jp",
+    "lat": 35.18,
+    "lon": 136.91
+  },
+  {
+    "id": "hiroshima",
+    "name": "히로시마",
+    "country": "jp",
+    "lat": 34.39,
+    "lon": 132.46
+  }
+]
