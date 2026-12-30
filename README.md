@@ -12,7 +12,7 @@
 
 ## 실행과 점검
 
-[Actions 실행 목록](https://github.com/DooJ/simulation-data/actions/workflows/collect.yml)에서 대상과 `check` 또는 `collect`를 선택할 수 있다. `check`는 저장본 검사만 한다. `collect`는 수집 후 검사를 통과하고 변경이 있는 JSON만 main에 커밋한다. 실패하면 이전 발행본이 유지된다. 실행 시각은 대기열과 출처별 공표 일정에 따라 늦어질 수 있다. 기준일과 출처별 마지막 관측일을 구별한다.
+[Actions 실행 목록](https://github.com/DooJ/simulation-data/actions/workflows/collect.yml)에서 대상과 `check`, `probe` 또는 `collect`를 선택할 수 있다. `check`는 저장본 검사만 한다. `probe`는 당일 자료가 이미 있어도 실제 출처에 접속해 수집과 검사를 시험한다. 이때 결과를 게시하지 않는다. `collect`는 수집 후 검사를 통과하고 변경이 있는 JSON만 main에 커밋한다. 실패하면 이전 발행본이 유지된다. 실행 시각은 대기열과 출처별 공표 일정에 따라 늦어질 수 있다. 기준일과 출처별 마지막 관측일을 구별한다.
 
 - [공개 저장소용 GitHub 표준 Linux 실행 환경](https://docs.github.com/en/billing/concepts/product-billing/github-actions)을 사용한다. 별도 인증키나 비공개 저장소 접근, 외부 스케줄러, Workers, Actions 아티팩트 저장이 필요 없다.
 - [예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 main에서만 동작한다. 저장소가 60일 동안 비활성 상태면 GitHub가 예약을 중단할 수 있다. 이 경우 Actions에서 활성화한 뒤 수동 실행한다.

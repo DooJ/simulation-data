@@ -15,9 +15,9 @@ on:
         default: all
         required: true
       mode:
-        description: Validate committed files or collect and publish
+        description: Check files, probe live sources without publishing, or collect and publish
         type: choice
-        options: [check, collect]
+        options: [check, probe, collect]
         default: check
         required: true
 
@@ -66,6 +66,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
+          failed=0
           for source in $SOURCES; do
             req="collectors/$source/requirements.txt"
             if test -f "$req"; then
@@ -74,9 +75,12 @@ jobs:
             python -m unittest discover -s tests -p "$source*.py"
             if test "$MODE" = collect; then
               python "collectors/$source/collect.py"
+            elif test "$MODE" = probe; then
+              python -m scripts.probe "$source" || failed=1
             fi
             python "collectors/$source/collect.py" --check
           done
+          test "$failed" = 0
           python scripts/catalog.py
       - name: Publish only validated JSON on main
         if: github.event_name == 'schedule' || inputs.mode == 'collect'

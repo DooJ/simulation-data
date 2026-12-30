@@ -126,6 +126,10 @@ def refresh(old, today):
         if previous == today:
             return old
         raise ValueError('과거 예보로 돌아갈 수 없습니다.')
+    return download(old, previous, today)
+
+
+def download(old, previous, today):
     result = dict(schema=1, asOf=str(today), start=str(FIRST))
     print('도시 일예보 · ERA5 · ECMWF', today, flush=True)
     result['cities'] = cities(old['cities'], previous, today)
