@@ -6,7 +6,7 @@ import sys
 
 for line in sys.stdin:
     name = line.rstrip('\n')
-    if not re.fullmatch(r'public/((earthquake|weather|fish)/latest|weather/history/\d{4}-(0[1-9]|1[0-2]))\.json', name):
+    if not re.fullmatch(r'public/(index|(earthquake|weather|fish)/latest|weather/history/\d{4}-(0[1-9]|1[0-2]))\.json', name):
         raise SystemExit('Unexpected publish path')
     path = Path(name)
     if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size < 25*1024**2:

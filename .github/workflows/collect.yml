@@ -77,6 +77,7 @@ jobs:
             fi
             python "collectors/$source/collect.py" --check
           done
+          python scripts/catalog.py
       - name: Publish only validated JSON on main
         if: github.event_name == 'schedule' || inputs.mode == 'collect'
         env:
@@ -90,6 +91,7 @@ jobs:
               git add -- public/weather/history/????-??.json
             fi
           done
+          git add -- public/index.json
           if git diff --cached --quiet; then
             echo 'No new issue.'
             exit 0

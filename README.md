@@ -8,6 +8,8 @@
 | 어류 | 매일 17시 | [fish/latest.json](https://raw.githubusercontent.com/DooJ/simulation-data/main/public/fish/latest.json) | [해황·위판·조행 집계](docs/fish.md) |
 | 지진 | 월요일 10시 30분 | [earthquake/latest.json](https://raw.githubusercontent.com/DooJ/simulation-data/main/public/earthquake/latest.json) | [지진·GNSS](docs/earthquake.md) |
 
+[최근 자료 목록](https://raw.githubusercontent.com/DooJ/simulation-data/main/public/index.json)에서 자료별 용량·기준일·관측 마감 또는 부분 수집 여부를 한 번에 확인할 수 있다.
+
 ## 실행과 점검
 
 [Actions 실행 목록](https://github.com/DooJ/simulation-data/actions/workflows/collect.yml)에서 대상과 `check` 또는 `collect`를 선택할 수 있다. `check`는 저장본 검사만 한다. `collect`는 수집 후 검사를 통과하고 변경이 있는 JSON만 main에 커밋한다. 실패하면 이전 발행본이 유지된다. 실행 시각은 대기열과 출처별 공표 일정에 따라 늦어질 수 있다. 기준일과 출처별 마지막 관측일을 구별한다.
