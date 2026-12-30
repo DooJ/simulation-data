@@ -39,6 +39,39 @@ class PublicFish(unittest.TestCase):
         with self.assertRaises(ValueError):
             feed.monthly({'sites':{}},sample('annual', 1),'2025-11-10')
 
+    def test_hourly_waves(self):
+        from datetime import datetime, timedelta
+        marine = feed.trip_daily.trip_marine
+        self.assertIn('wave_height', marine.source_url())
+        start = datetime.fromisoformat('2026-12-30')
+        times = [(start+timedelta(hours=h)).isoformat(timespec='minutes') for h in range(192)]
+        blocks = [dict(location_id=i, latitude=y, longitude=x, timezone='Asia/Seoul',
+                       utc_offset_seconds=32400, hourly_units={'time':'iso8601',
+                       **{k:u for k,u,*_ in marine.FIELDS.values()}},
+                       hourly={'time':times, **{k:[1]*192 for k,*_ in marine.FIELDS.values()}})
+                  for i,(x,y) in enumerate(marine.SITES.values())]
+        blocks[0]['hourly']['wave_height'][:4] = [0, None, -1, 1.75]
+        blocks[1]['hourly_units']['wave_height'] = 'ft'
+        blocks[2]['hourly'].pop('wave_height')
+        result = marine.normalize(start.date(), blocks)
+        self.assertEqual(result['kr-west']['2026-12-30']['wave'][:4], [0,None,None,1.75])
+        for name in ('kr-east','kr-south'):
+            self.assertEqual(result[name]['2026-12-30']['wave'], [None]*25)
+            self.assertEqual(result[name]['2026-12-30']['temp'], [1]*25)
+        self.assertEqual(result['osaka']['2027-01-05']['wave'], [1]*25)
+
+    def test_public_wave_contract(self):
+        site = self.data['trip']['sites']['osaka']
+        row = {k:[1]*25 for k in ('temp','speed','level','direction')}
+        site['marine'] = {self.data['day']:row}
+        feed.validate(self.data)
+        row['wave'] = [None, 0, .5] + [1]*22
+        feed.validate(self.data)
+        for bad in ([1]*24, [-1]*25, [False]*25, [100]*25):
+            row['wave'] = bad
+            with self.assertRaises(ValueError):
+                feed.validate(self.data)
+
     def test_bad_marine(self):
         site = self.data['trip']['sites']['osaka']
         site['marine']={self.data['day']:{'temp':[55]*25}}

@@ -112,9 +112,11 @@ def validate(data):
     for site in t['sites'].values():
         for d, fields in site['marine'].items():
             require(day<=d and (date.fromisoformat(d)-cutoff.date()).days<7)
+            require(isinstance(fields,dict) and set(fields)-{'wave'}==set(MARINE_FIELDS)-{'wave'})
             for name, values in fields.items():
                 _, _, low, high = MARINE_FIELDS[name]
-                require(len(values)==25 and all(v is None or valid_number(v,low,high) for v in values))
+                require(isinstance(values,list) and len(values)==25 and
+                        all(v is None or valid_number(v,low,high) for v in values))
     logs = t['logs']
     require(logs['sample']=='public' and logs['day']==day and
             set(logs)=={'version','sample','day','sources','partial','units','targets','areas'})

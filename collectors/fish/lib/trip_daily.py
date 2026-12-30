@@ -25,6 +25,8 @@ def collect(day, dest, prior_inputs, previous):
                 out['errors'].append(key+'-'+type(exc).__name__)
     if (dest/'trip-landings-errors.json').is_file():
         out['errors'].append('landings-partial')
+    if any(None in row['wave'] for days in out['marine'].values() for row in days.values()):
+        out['errors'].append('wave-partial')
     out['receivedAt'] = datetime.now(LOCAL).isoformat()
     return out
 
