@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE / 'lib'))
 import live_actual
 import live_inputs
 import log_sources
+import miyagi_tls
 import trip_daily
 from readings import LOCAL, FIELDS, LABELS, local, merge_window, valid_number
 from trip_marine import SITES, FIELDS as MARINE_FIELDS
@@ -139,7 +140,7 @@ def validate(data):
 
 def collect(previous, day):
     obs = previous['observations']
-    with TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=3) as pool:
+    with TemporaryDirectory() as tmp, miyagi_tls.chain(Path(tmp)), ThreadPoolExecutor(max_workers=3) as pool:
         root = Path(tmp)
         logs = pool.submit(log_sources.collect, day)
         totals = pool.submit(live_actual.collect, day, root/'actual')

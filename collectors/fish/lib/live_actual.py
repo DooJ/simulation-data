@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import miyagi_tls
 import tempfile
 import unicodedata
 from urllib.parse import urlencode
@@ -37,7 +38,7 @@ def request(url, *args, post=None):
     if post is not None:
         cmd.extend(['-d', '@-'])
         post = urlencode(post, doseq=True).encode()
-    return subprocess.check_output([*cmd, url], input=post)
+    return subprocess.check_output([*cmd, *miyagi_tls.options(url), url], input=post)
 
 
 def korea_zip(blob, year):

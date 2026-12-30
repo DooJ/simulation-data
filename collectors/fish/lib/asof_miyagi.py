@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import miyagi_tls
 import time
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://suisan-navi.pref.miyagi.jp/mizuage'
@@ -21,7 +22,7 @@ def report_url(day):
 def request(url):
     time.sleep(0.7)
     reply = subprocess.check_output(['curl', '-fsSi', '--max-time', '25',
-                                     '--retry', '1', '--suppress-connect-headers', url])
+                                     '--retry', '1', '--suppress-connect-headers', *miyagi_tls.options(url), url])
     headers, body = reply.split(b'\r\n\r\n', 1)
     return evidence_headers(headers) + b'\r\n\r\n' + body
 
