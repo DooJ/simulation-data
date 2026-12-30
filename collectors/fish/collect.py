@@ -143,7 +143,7 @@ def collect(previous, day):
     with TemporaryDirectory() as tmp, miyagi_tls.chain(Path(tmp)), ThreadPoolExecutor(max_workers=3) as pool:
         root = Path(tmp)
         logs = pool.submit(log_sources.collect, day)
-        totals = pool.submit(live_actual.collect, day, root/'actual')
+        totals = pool.submit(live_actual.collect, day, root/'actual', obs['actual'])
         incoming = live_inputs.collect(day, root/'marine', obs['window'])
         trip = trip_daily.collect(day, root/'marine', None, obs['landings'])
         actual, reports = totals.result(), logs.result()

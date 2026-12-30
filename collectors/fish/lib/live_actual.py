@@ -33,7 +33,8 @@ ORIGINS = {**dict.fromkeys(kr.REGIONS, kr.URL), 'miyagi': mi.URL, 'fukui': FUKUI
 
 
 def request(url, *args, post=None):
-    cmd = ['curl', '--disable', '-fsSL', '--connect-timeout', '12', '--max-time', '75',
+    timeout = '240' if url.startswith(FUKUI) and url.endswith('.pdf') else '75'
+    cmd = ['curl', '--disable', '-fsSL', '--connect-timeout', '12', '--max-time', timeout,
            '--max-filesize', '33554432', *args]
     if post is not None:
         cmd.extend(['-d', '@-'])
@@ -213,7 +214,7 @@ def fukui_month(tail, month):
     return total
 
 
-def fukui(day,store):
+def fukui(day,store,previous=None):
     listing = request(ORIGINS['fukui'])
     store('index.html',listing,ORIGINS['fukui'])
     index = unicodedata.normalize('NFKC',listing.decode())
@@ -225,6 +226,16 @@ def fukui(day,store):
     for name,year in annual:
         y = int(year)
         if y == day.year-1:
+            quality = (previous or {}).get('quality',{}).get('fukui',{})
+            cached = (previous or {}).get('sites',{}).get('fukui',{})
+            months = [f'{y}-{m:02}' for m in range(1,13)]
+            # Recheck complete annual editions on the first of each month.
+            # A slow multi-megabyte PDF must not block the current monthly tables.
+            if day.day!=1 and all(quality.get(k)=='annual' and cached.get(k) is not None for k in months):
+                covered.add(y)
+                for key in months:
+                    yield 'fukui', key, cached[key], 'annual'
+                continue
             blob = request(FUKUI+name)
             store(name,blob,FUKUI+name)
             for m,n in enumerate(fukui_year(blob,y),1):
@@ -242,7 +253,7 @@ def fukui(day,store):
         yield 'fukui', str(sample)[:7], value, 'provisional' if value is not None else 'partial'
 
 
-def collect(day: date, dest: Path):
+def collect(day: date, dest: Path, previous=None):
     """Collect independently. Missing rows are null, failures never become catches."""
     dest = Path(dest)
     dest.mkdir(exist_ok=True,parents=True)
@@ -262,7 +273,8 @@ def collect(day: date, dest: Path):
     for key,operation in (('kosis',korea),('miyagi',miyagi),('fukui',fukui)):
         try:
             seen=set()
-            for site,month,kg,quality in operation(day,store):
+            observations = operation(day,store,previous) if key=='fukui' else operation(day,store)
+            for site,month,kg,quality in observations:
                 if month not in result['sites'][site]:
                     continue
                 if (site,month) in seen:

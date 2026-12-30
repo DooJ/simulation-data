@@ -235,7 +235,8 @@ def collect(day: date, fetch):
         try:
             index = fetch(page).decode('utf-8')
             reports = list((_dinak_list if diary else _ushin_list)(index))
-        except Exception:
+        except Exception as exc:
+            print('Korean listing unavailable', tag, type(exc).__name__)
             errors.append(tag+'-list')
             continue
         for url, key in reports[:4 if diary else 8]:
@@ -246,7 +247,8 @@ def collect(day: date, fetch):
                 detail = fetch(url).decode('utf-8')
                 found = _dinak(detail, url, day, key) if diary else _ushin(detail, url, day)
                 scanned += 1
-            except Exception:
+            except Exception as exc:
+                print('Korean report unavailable', tag, type(exc).__name__)
                 errors.append(tag+'-detail')
                 continue
             for row in found:

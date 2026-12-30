@@ -59,3 +59,24 @@ class PublicFish(unittest.TestCase):
             self.assertIn('--cacert',tls.options(tls.HOST+'mizuage'))
             self.assertEqual(tls.options('https://other.example/'), [])
             self.assertEqual(tls.options('http://suisan-navi.pref.miyagi.jp/'), [])
+
+    def test_fukui_reuses_only_complete_annual_releases(self):
+        from datetime import date
+        from unittest.mock import patch
+        src = feed.live_actual
+        index = ('href="gyokaikyou_12.pdf"><b>2025年 年報'
+                 'href="gyokaikyou_13.html"><b>2026年2月号').encode()
+        months = {f'2025-{m:02}' for m in range(1,13)}
+        cached = dict(quality={'fukui':dict.fromkeys(months,'annual')},
+                      sites={'fukui':dict.fromkeys(months, 0)})
+        def run(day):
+            with patch.object(src,'request',return_value=index) as get, \
+                 patch.object(src,'fukui_month',return_value=13), \
+                 patch.object(src,'fukui_year',return_value=[1]*12):
+                rows = list(src.fukui(day, lambda *args: None, cached))
+                self.assertEqual(rows[-1], ('fukui','2026-01',13,'provisional'))
+                return get.call_count
+        self.assertEqual(run(date(2026,2,2)), 2)
+        self.assertEqual(run(date(2026,3,1)), 3)
+        cached['quality']['fukui']['2025-01']='partial'
+        self.assertEqual(run(date(2026,2,2)), 3)
