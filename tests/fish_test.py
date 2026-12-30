@@ -10,6 +10,34 @@ class PublicFish(unittest.TestCase):
     def test_archive(self):
         self.assertEqual(json.loads(feed.validate(self.data)), self.data)
 
+    def test_pre_evening_upgrade_only_for_legacy_marine_rows(self):
+        from datetime import datetime, timedelta
+        noon = datetime.fromisoformat('2026-12-30T12:51:00+09:00')
+        early, evening = noon.replace(hour=16), noon.replace(hour=17, minute=0)
+        row = {'temp':[14]*25}
+        sites = {'kr-west':{'marine':{str(noon.date()):row}}, 'osaka':{'marine':{}}}
+        record = dict(issuedAt=noon.isoformat(), trip={'sites':sites})
+        self.assertTrue(feed.due(record, early))
+        self.assertFalse(feed.due(record, noon))
+        self.assertFalse(feed.due(record, early - timedelta(days=1)))
+        sites['osaka']['marine'][str(noon.date())] = dict(row, wave=[None]*25)
+        self.assertFalse(feed.due(record, early))
+        self.assertTrue(feed.due(record, evening))
+        record['issuedAt'] = evening.isoformat()
+        self.assertFalse(feed.due(record, evening + timedelta(hours=1)))
+        self.assertTrue(feed.due(record, early + timedelta(days=1)))
+        sites['osaka']['marine'].clear()
+        self.assertFalse(feed.due(record, evening + timedelta(hours=1)))
+        sites['kr-west']['marine'].clear()
+        record['issuedAt'] = noon.isoformat()
+        self.assertFalse(feed.due(record, early))
+
+    def test_wave_days_excludes_gaps_but_accepts_zero_and_optional_midnight(self):
+        days = {'2026-12-30': {'wave': [0]*24+[None]}, '2026-12-31': {'wave': [None]+[1]*24},
+                '2027-01-01': {'temp': [10]*25}}
+        data = {'trip': {'sites': {'kr-west': {'marine': days}}}}
+        self.assertEqual(feed.wave_days(data), {('kr-west', '2026-12-30')})
+
     def test_no_raw_reports(self):
         private = 'private-record-123'
         row = dict(id=private, place=private, url=private, fish='yellowtail', site='kr-east',

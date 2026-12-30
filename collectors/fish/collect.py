@@ -152,6 +152,26 @@ def collect(previous, day):
         return build(previous, incoming, actual, trip, reports, datetime.now(LOCAL))
 
 
+def due(previous, now):
+    issued = local(previous['issuedAt'])
+    if issued >= now:
+        return False
+    if issued.date() < now.date():
+        return True
+    if now.hour >= 17:
+        return issued.hour < 17
+    # Permit one pre-schedule upgrade of an older issue without wave fields.
+    # A null forecast is already in the new format, not a reason to rerun.
+    rows = [row for site in previous['trip']['sites'].values() for row in site['marine'].values()]
+    return bool(rows) and all('wave' not in row for row in rows)
+
+
+def wave_days(data):
+    return {(key, day) for key, site in data['trip']['sites'].items()
+            for day, row in site['marine'].items()
+            if 'wave' in row and None not in row['wave'][:24]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
@@ -159,14 +179,19 @@ def main():
     data = json.loads(OUT.read_text())
     validate(data)
     now = datetime.now(LOCAL)
-    if not args.check and (data['day']<str(now.date()) or
-            data['day']==str(now.date()) and local(data['issuedAt']).hour<17<=now.hour):
-        data = collect(data, now.date())
+    if not args.check and due(data, now):
+        previous = data
+        data = collect(previous, now.date())
         text = validate(data)
+        if previous['day']==str(now.date()) and now.hour<17:
+            existing = {(k, d) for k, s in previous['trip']['sites'].items() for d in s['marine']}
+            if not existing <= wave_days(data):
+                raise ValueError('incomplete wave upgrade, retaining previous issue')
         tmp = OUT.with_suffix('.tmp')
         tmp.write_text(text)
         tmp.replace(OUT)
-    print('fish', data['day'], data['status']['observations'], 'partial:', data['status']['incomplete'])
+    print('fish', data['issuedAt'], data['status']['observations'], 'partial:', data['status']['incomplete'],
+          'complete wave site-days:', len(wave_days(data)), '/', len(SITES)*7)
 
 
 if __name__=='__main__':
