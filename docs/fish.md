@@ -30,6 +30,6 @@ python collectors/fish/collect.py
 
 원자료를 임시 디렉터리에서 처리하며 회차의 수치 범위·시각·공개 필드를 검사한다. 신규 입력이 전부 누락되면 게시하지 않는다. 17시 이후 발행한 자료는 같은 날 다시 실행해도 바뀌지 않는다.
 
-미야기 사이트가 HTTPS 연결에 필요한 중간 인증서를 누락하는 경우가 있다. Linux 수집기는 [Sectigo의 공식 인증서 목록](https://www.sectigo.com/faqs/detail/sectigo-new-rsa-and-ecc-root-intermediate-certificates-2025) 중 OV R36의 지문을 확인하고 기존 루트까지 검증한다. 임시 인증서 묶음은 해당 도메인의 요청에만 적용하며 호스트명과 인증서 검사를 유지한다. 시스템 신뢰 설정은 변경하지 않는다.
+미야기와 디낚 사이트가 HTTPS 연결에 필요한 중간 인증서를 누락하는 경우가 있다. Linux 수집기는 [Sectigo의 공식 인증서 목록](https://www.sectigo.com/faqs/detail/sectigo-new-rsa-and-ecc-root-intermediate-certificates-2025) 중 OV R36과 GoGetSSL RSA DV SSL CA 2의 지문을 확인하고 기존 루트까지 검증한다. 임시 인증서 묶음은 해당 도메인의 요청에만 적용하며 호스트명과 인증서 검사를 유지한다. 시스템 신뢰 설정은 변경하지 않는다.
 
 후쿠이 월보는 매일 갱신한다. 전년도 연보의 12개월분이 모두 검증된 후에는 매월 1일에 연보를 다시 내려받아 정정을 반영한다. 누락된 달이 있으면 매일 재시도한다. 월보와 연보의 발표 상태를 구분한다.

@@ -5,6 +5,7 @@ from hashlib import sha256
 from math import isfinite
 import re
 import subprocess
+import provider_tls
 import time
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
@@ -36,7 +37,7 @@ def request(url):
     park = re.fullmatch(r'http://amagasaki-uoturikouen\.com/fishing/[0-9]{8}\.html', url)
     res = subprocess.run(['curl', '-q', '--silent', '--globoff', '--proto', '=http' if park else '=https',
                           '--user-agent', AGENT, '--connect-timeout', '5', '--max-time', '12',
-                          '--max-filesize', '4194304', '--write-out', '%{http_code}', '--', url],
+                          '--max-filesize', '4194304', '--write-out', '%{http_code}', *provider_tls.options(url), '--', url],
                          stdout=subprocess.PIPE, timeout=18, check=True)
     return int(res.stdout[-3:]), res.stdout[:-3]
 

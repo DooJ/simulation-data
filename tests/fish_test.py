@@ -50,15 +50,16 @@ class PublicFish(unittest.TestCase):
             feed.build(self.data, {}, {}, {}, dict(day=self.data['day'], receivedAt=self.data['issuedAt']),
                        feed.local(self.data['issuedAt']))
 
-    def test_miyagi_issuer_is_public_and_host_scoped(self):
+    def test_public_issuers_are_host_scoped(self):
         from unittest.mock import patch
-        tls = feed.miyagi_tls
-        pem = tls.ISSUER.read_text()
-        self.assertEqual(tls.sha256(tls.ssl.PEM_cert_to_DER_cert(pem)).hexdigest(), tls.FINGERPRINT)
-        with patch.object(tls, '_bundle', 'test.pem'):
-            self.assertIn('--cacert',tls.options(tls.HOST+'mizuage'))
-            self.assertEqual(tls.options('https://other.example/'), [])
-            self.assertEqual(tls.options('http://suisan-navi.pref.miyagi.jp/'), [])
+        tls = feed.provider_tls
+        for host, (name, fingerprint) in tls.ISSUERS.items():
+            pem = (tls.DATA/name).read_text()
+            self.assertEqual(tls.sha256(tls.ssl.PEM_cert_to_DER_cert(pem)).hexdigest(), fingerprint)
+            with patch.dict(tls._bundles, {host:name}):
+                self.assertIn('--cacert',tls.options('https://'+host+'/'))
+                self.assertEqual(tls.options('https://'+host+'.example/'), [])
+                self.assertEqual(tls.options('http://'+host+'/'), [])
 
     def test_fukui_reuses_only_complete_annual_releases(self):
         from datetime import date
