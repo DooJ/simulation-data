@@ -10,8 +10,8 @@
     },
     "fish": {
       "path": "fish/latest.json",
-      "day": "2026-12-31",
-      "bytes": 98057,
+      "day": "2027-01-01",
+      "bytes": 100424,
       "partial": true
     },
     "earthquake": {
