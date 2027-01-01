@@ -3,10 +3,10 @@
   "datasets": {
     "weather": {
       "path": "weather/latest.json",
-      "day": "2026-12-31",
-      "bytes": 323648,
+      "day": "2027-01-01",
+      "bytes": 335960,
       "cities": 18,
-      "observationsThrough": "2026-12-30"
+      "observationsThrough": "2026-12-31"
     },
     "fish": {
       "path": "fish/latest.json",
